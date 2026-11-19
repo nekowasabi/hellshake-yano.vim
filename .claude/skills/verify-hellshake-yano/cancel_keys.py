@@ -5,8 +5,8 @@ still do its normal Vim job, exactly as if no hints were shown.
 For each key, two isolated runs from the same buffer/cursor:
   control: hints disabled, type `w w <key> <probe>`
   test:    hints enabled,  type `w w` (hints appear), `<key> <probe>`
-then compare the observable end state (mode, cursor, topline, buffer text).
-`<probe>` is `j`: it makes a pending count / operator / f-target visible.
+Check that hints close and compare the final mode, cursor, topline, and text.
+`<probe>` is `2j` for digits and `j` otherwise.
 Exit 0 = every key matches, 1 = some key differs, 2 = doctor failed.
 """
 import argparse
@@ -56,6 +56,8 @@ def reset(nvim):
 def play(nvim, key, hints, gap):
     nvim.lua("require('hellshake_yano').%s()" % ("enable" if hints else "disable"))
     reset(nvim)
+    # Give p an observable effect even when the register would otherwise be empty.
+    nvim.lua("""vim.fn.setreg('"', 'cancel-key verification', 'v')""")
     nvim.rpc("nvim_input", ["w"])
     time.sleep(gap)  # above keyRepeatThreshold: a human second press
     nvim.rpc("nvim_input", ["w"])
@@ -67,7 +69,8 @@ def play(nvim, key, hints, gap):
         time.sleep(0.15)
     nvim.rpc("nvim_input", [key])
     time.sleep(0.15)
-    nvim.rpc("nvim_input", ["j"])
+    # 1j and j move the same distance. Appending 2j exposes a dropped digit.
+    nvim.rpc("nvim_input", ["2j" if len(key) == 1 and key.isdigit() else "j"])
     time.sleep(0.15)
     state = nvim.lua(STATE_LUA)
     state["errmsg"] = nvim.lua("return vim.v.errmsg")

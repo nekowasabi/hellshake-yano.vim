@@ -116,11 +116,11 @@ worktree for a before/after comparison, remove it with
 
 Second helper, same harness (imports `verify.py`). For every key in the
 user's `cancelKeys` (read from init.vim, or `--keys ...`), it plays
-`w w <key> j` twice in one `-u NONE` nvim with the init.vim settings and a
+`w w <key> <probe>` twice in one `-u NONE` nvim with the init.vim settings and a
 vsplit: once with hints disabled (control), once with hints shown before
-`<key>` (test). PASS = hints hidden and mode, cursor, topline and buffer text
-equal the control. The trailing `j` exposes a key whose effect is pending
-(count, operator, `f` target).
+`<key>` (test). PASS = hints hidden and mode, cursor,
+topline and buffer text equal the control. The trailing probe is `2j` for
+digits and `j` otherwise. The test seeds the unnamed register for `p`.
 
 ```sh
 uv run --no-project --with msgpack .claude/skills/verify-hellshake-yano/cancel_keys.py
