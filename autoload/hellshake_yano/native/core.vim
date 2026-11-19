@@ -142,11 +142,10 @@ export def Input(key: string): dict<any>
     return {status: 'replay', key: key}
   endif
   var cancel = get(config, 'cancelKeys', [])
-  var normalized = toupper(key)
   var is_cancel = false
   for item in cancel
     var code = item =~# '^<.\+>$' ? eval('"\' .. item .. '"') : item
-    is_cancel = is_cancel || normalized ==# toupper(code)
+    is_cancel = is_cancel || key ==# code
   endfor
   if multi && is_cancel
     Hide()

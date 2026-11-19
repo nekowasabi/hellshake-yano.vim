@@ -201,10 +201,9 @@ function M.input(key)
   if key == '\27' or key == '\3' or key == '' then M.hide(); return 'cancelled' end
   -- Preserve the legacy single-window contract: lowercase remains normal motion.
   if not input_config.multiWindowMode and key:match('^[a-z]$') then M.hide(); return 'cancelled', key end
-  local normalized = key:upper()
   local is_cancel = false
   for _, cancel in ipairs(input_config.cancelKeys) do
-    is_cancel = is_cancel or normalized == vim.api.nvim_replace_termcodes(cancel, true, true, true):upper()
+    is_cancel = is_cancel or key == vim.api.nvim_replace_termcodes(cancel, true, true, true)
   end
   if input_config.multiWindowMode and is_cancel then M.hide(); return 'cancelled', key end
   local prefix = state.prefix .. key
@@ -215,7 +214,8 @@ function M.input(key)
   -- Legacy single-window input gives valid hints precedence over cancelKeys.
   if #matches == 0 then
     M.hide()
-    return is_cancel and 'cancelled' or 'unmatched', not input_config.multiWindowMode and key or nil
+    local should_replay = not input_config.multiWindowMode or key:match('^[hjkl]$')
+    return is_cancel and 'cancelled' or 'unmatched', should_replay and key or nil
   end
   local prefer_numeric_pair = not input_config.multiWindowMode and input_config.useHintGroups
     and input_config.useNumericMultiCharHints and prefix:match('^%d$') and #matches > 1

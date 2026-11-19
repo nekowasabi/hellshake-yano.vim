@@ -82,7 +82,7 @@ bash scripts/test-vim.sh    # pure VimScript
 | `enabled` | boolean | v:true | プラグインの有効/無効 |
 | `singleCharKeys` | array | ASDFGHJKLNM0-9 | 単一文字ヒントに使うキー (記号対応) |
 | `multiCharKeys` | array | BCEIOPQRTUVWXYZ | 複数文字ヒントに使うキー |
-| `cancelKeys` | array | [] | ヒント表示中に通常のキー入力へ戻すキャンセルキー (文字は大文字に正規化され、Enter は `"\r"` で指定)。単語ヒントと重複すると警告が出るので避けてください。 |
+| `cancelKeys` | array | [] | ヒントを閉じて通常入力に戻すキー。大文字と小文字を区別します。Enter は `<CR>` または `"\r"` で指定できます。 |
 | `useHintGroups` | boolean | v:true | ヒントグループ機能を有効化 |
 | `useNumbers` | boolean | v:true | ヒントに数字キーを含めるか |
 | `directionalHintFilter` | boolean | v:false | j/k 操作時に進行方向のヒントのみを表示 |
@@ -113,7 +113,9 @@ bash scripts/test-vim.sh    # pure VimScript
 let g:hellshake_yano.cancelKeys = ["\r", "i"]
 ```
 
-この設定なら挿入モードへ移る `i` や Enter がヒントレイヤーを抜けてそのまま動作します。`cancelKeys` の文字キーは大文字に正規化され、`singleCharKeys`/`multiCharKeys` と重複すると警告が出るので、衝突するキーは避けてください。
+この設定では、ヒントを閉じたあとに `i` や Enter が通常どおり動作します。大文字と小文字は別々に判定するため、たとえば `b` をキャンセルキーに指定して単語移動に使いながら、`B` でヒントを選択できます。両方をキャンセルに使う場合は両方を指定します。複数ウィンドウモードでは、入力がキャンセルキーとヒントの両方に一致すると、キャンセルキーが優先されます。
+
+Neovim のネイティブ実装で `multiWindowMode` が有効な場合、ヒントに一致しない小文字の `h`・`j`・`k`・`l` はヒントを閉じ、通常のキーマッピングを実行します。`cancelKeys` が既定値でも動作します。
 
 ### 設定例
 

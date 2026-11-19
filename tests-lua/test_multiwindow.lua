@@ -33,8 +33,8 @@ vim.api.nvim_win_close(second,true)
 eq('stale',core.input('A'))
 eq(first,vim.api.nvim_get_current_win())
 
--- Existing multi-window input gives cancelKeys priority over matching labels.
-core.setup({multiWindowMode=true,singleCharKeys='A',cancelKeys={'a'}})
+-- In multi-window mode, an exact cancel key has priority over the same label.
+core.setup({multiWindowMode=true,singleCharKeys='A',cancelKeys={'A'}})
 core.show({{line=1,col=7,text='beta'}})
 local status,replay=core.input('A')
 eq('cancelled',status)

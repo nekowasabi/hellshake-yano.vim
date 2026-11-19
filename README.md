@@ -87,7 +87,7 @@ The plugin can be configured using the `g:hellshake_yano` dictionary variable. A
 | `enabled`                       | boolean     | v:true          | Enable/disable plugin                                          |
 | `singleCharKeys`                | array       | ASDFGHJKLNM0-9  | Keys used for single-character hints (supports symbols)        |
 | `multiCharKeys`                 | array       | BCEIOPQRTUVWXYZ | Keys used for multi-character hints                            |
-| `cancelKeys`                    | array       | []              | Keys that cancel the hint overlay and are replayed to Vim; pressing one hides hints, feeds the key back, and cancels the jump (letters normalize to uppercase and `<CR>` is recognized). Avoid overlaps with hint keys as the plugin warns about collisions. |
+| `cancelKeys`                    | array       | []              | Case-sensitive keys that close the hints and are replayed to Vim. Enter can be written as `<CR>` or `"\r"`. |
 | `useHintGroups`                 | boolean     | v:true          | Enable hint group functionality                                |
 | `useNumbers`                    | boolean     | v:true          | Allow number keys in hints                                     |
 | `directionalHintFilter`         | boolean     | v:false         | Limit hints to the cursor direction when pressing `j` / `k`    |
@@ -116,13 +116,15 @@ The plugin can be configured using the `g:hellshake_yano` dictionary variable. A
 
 ### Cancel Keys
 
-Use `cancelKeys` to keep particular keys from selecting hints. When one of the configured cancel keys is pressed while hints are visible, the plugin hides the hints, replays the key with `feedkeys()`, and skips the jump so the key is processed normally (letters are normalized to uppercase and `<CR>` responds to `"\r"`). Because the plugin emits a warning if a cancel key overlaps with `singleCharKeys` or `multiCharKeys`, avoid reusing hint keys for cancellation.
+Use `cancelKeys` to close the hints and replay the configured keys as normal input. Matching is case-sensitive. For example, `b` can cancel and move back a word while `B` selects a hint. To cancel with both cases, list both keys. In multi-window mode, a cancel key takes precedence when an input matches both the cancel key and a hint.
 
 ```vim
 let g:hellshake_yano.cancelKeys = ["\r", "i"]
 ```
 
 This example lets Enter and `i` exit the hint layer without selecting a hint, making it easy to switch to insert mode or send Enter even while hints are displayed.
+
+In native Neovim with `multiWindowMode` enabled, an unmatched lowercase `h`, `j`, `k`, or `l` closes the hints and runs its normal mapping. This works with the default `cancelKeys`.
 
 ### Configuration Examples
 
