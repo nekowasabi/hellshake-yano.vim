@@ -102,7 +102,8 @@ local function read_input(config)
       end
       vim.cmd('redraw')
     else
-      vim.wait(10)
+      -- Wake on the key itself: a fixed 10ms sleep delayed every keypress while hints were shown.
+      vim.wait(10, function() return vim.fn.getchar(1) ~= 0 end, 1)
     end
   end
   return 'cancelled'
@@ -140,7 +141,8 @@ local function mapping(key, rhs)
       -- A scheduled callback can lose a queued hint key to normal mode. A <Cmd>
       -- suffix runs after this motion but before the next queued key, outside
       -- expr-map textlock, and preserves Visual mode.
-      return rhs .. '<Cmd>lua require("hellshake_yano").show(' .. vim.inspect(key) .. ')<CR>'
+      -- redraw first: the motion reaches the screen before hint detection/rendering runs.
+      return rhs .. '<Cmd>redraw<CR><Cmd>lua require("hellshake_yano").show(' .. vim.inspect(key) .. ')<CR>'
     end
     return rhs
   end
